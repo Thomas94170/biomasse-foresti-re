@@ -530,7 +530,11 @@ export class ForestScene {
         if (c === 2) tmp.setHex(0x926239); // Ground
         else if (c === 3) tmp.setHex(0x84cc16); // Low veg
         else if (c === 4) tmp.setHex(0x22c55e); // Med veg
-        else tmp.setHex(0x10b981); // High veg / Tree
+        else if (c === 5) tmp.setHex(0x10b981); // High veg / Tree
+        else if (c === 6) tmp.setHex(0xf97316); // Building (orange tuile)
+        else if (c === 1) tmp.setHex(0x94a3b8); // Unclassified (vehicles, street furniture)
+        else if (c === 9) tmp.setHex(0x38bdf8); // Water
+        else tmp.setHex(0x475569); // Other (noise, bridge, etc.)
       } else {
         const v = 0.2 + data.intensities[i] * 0.8;
         tmp.setRGB(v * 0.75, v, v * 0.9);

@@ -61,4 +61,49 @@ describe('Forest 3D Reconstruction Pipeline', () => {
     expect(recon.trees[0].heightM).toBeGreaterThan(8);
     expect(recon.trees[0].trunk.dbhCm).toBeCloseTo(40, -1);
   });
+
+  it('excludes buildings (class 6) and unclassified/vehicles (class 1) from tree reconstruction', () => {
+    const lines: string[] = [];
+    // Ground points
+    for (let x = -12; x <= 12; x += 1) {
+      for (let y = -12; y <= 12; y += 1) {
+        lines.push(`${x} ${y} 0 0.3 2`);
+      }
+    }
+    // Tall building (class 6, height 12m) at (-6, 0)
+    for (let dx = -2; dx <= 2; dx += 0.5) {
+      for (let dy = -2; dy <= 2; dy += 0.5) {
+        lines.push(`${(-6 + dx).toFixed(2)} ${dy.toFixed(2)} 12 0.5 6`);
+      }
+    }
+    // Tall vehicle / truck (class 1, height 4m) at (6, 0)
+    for (let dx = -1; dx <= 1; dx += 0.5) {
+      for (let dy = -1; dy <= 1; dy += 0.5) {
+        lines.push(`${(6 + dx).toFixed(2)} ${dy.toFixed(2)} 4 0.5 1`);
+      }
+    }
+    // One real tree (class 5) at (0, 0)
+    for (let z = 0.5; z <= 3.0; z += 0.2) {
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        lines.push(`${(Math.cos(ang) * 0.2).toFixed(3)} ${(Math.sin(ang) * 0.2).toFixed(3)} ${z} 0.6 5`);
+      }
+    }
+    for (let i = 0; i < 60; i++) {
+      const ang = i * 0.4;
+      const r = (i % 5) * 0.45;
+      const z = 4 + (i / 60) * 6;
+      lines.push(`${(Math.cos(ang) * r).toFixed(3)} ${(Math.sin(ang) * r).toFixed(3)} ${z.toFixed(2)} 0.8 5`);
+    }
+
+    const parsed = parseAsciiPointCloud(lines.join('\n'), 'urban_forest.xyz');
+    const recon = reconstructForestParcel(parsed);
+
+    expect(recon.trees.length).toBe(1);
+    for (let i = 0; i < parsed.pointCount; i++) {
+      if (parsed.classifications[i] === 6 || parsed.classifications[i] === 1) {
+        expect(recon.pointTreeIds[i]).toBe(-1);
+      }
+    }
+  });
 });

@@ -8,7 +8,7 @@ export interface PointCloudData {
   pointCount: number;
   /** Interleaved XYZ coordinates in local meters (Y-up in Three.js, Z-up converted on load) */
   positions: Float32Array;
-  /** ASPRS classification: 2=Ground, 3=LowVeg, 4=MedVeg, 5=HighVeg/Tree */
+  /** ASPRS classification: 1=Unclassified, 2=Ground, 3=LowVeg, 4=MedVeg, 5=HighVeg/Tree, 6=Building, 9=Water */
   classifications: Uint8Array;
   /** Normalized intensity [0..1] */
   intensities: Float32Array;

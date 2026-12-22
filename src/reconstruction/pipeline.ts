@@ -16,6 +16,11 @@ export const DEFAULT_RECONSTRUCTION_PARAMS: ReconstructionParams = {
 
 const CO2_PER_CARBON = 44 / 12; // ~3.6667
 
+/** ASPRS vegetation classes: 3=LowVeg, 4=MedVeg, 5=HighVeg */
+function isVegetationClass(c: number): boolean {
+  return c === 3 || c === 4 || c === 5;
+}
+
 function buildGroundGrid(
   data: PointCloudData,
   cellSize: number
@@ -277,7 +282,7 @@ export function reconstructForestParcel(
   const chm = new Float32Array(chmCols * chmRows).fill(0);
 
   for (let i = 0; i < n; i++) {
-    if (cls[i] === 2) continue;
+    if (!isVegetationClass(cls[i])) continue;
     const h = pointHeights[i];
     if (h < params.minTreeHeight) continue;
     const x = pos[i * 3];
@@ -360,7 +365,7 @@ export function reconstructForestParcel(
   const maxRadSq = params.maxCrownRadius * params.maxCrownRadius;
 
   for (let i = 0; i < n; i++) {
-    if (cls[i] === 2) continue;
+    if (!isVegetationClass(cls[i])) continue;
     const h = pointHeights[i];
     if (h < 0.35) continue;
     const x = pos[i * 3];
